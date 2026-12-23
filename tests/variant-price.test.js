@@ -26,6 +26,13 @@ test('merges repeated variant ASINs while retaining dimension labels', () => {
   ]);
 });
 
+test('names the store the lowest price came from', () => {
+  const entries = [{ asin: 'B012345678', points: [{ p: 18, t: 1, d: 'amazon.com' }, { p: 14, t: 2, d: 'amazon.de' }] }];
+  const [variant] = decorateVariants([{ asin: 'B012345678', label: 'Tracked' }], entries, 'B087654321', 22);
+  assert.equal(variant.lowestPrice, 14);
+  assert.equal(variant.domain, 'amazon.de');
+});
+
 test('indexes the lowest local price and falls back to the active price', () => {
   const entries = [{ asin: 'B012345678', points: [{ p: 18, t: 1 }, { p: 14, t: 2 }] }];
   assert.equal(lowestLocalPrice(entries[0].points), 14);

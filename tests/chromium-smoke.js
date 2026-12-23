@@ -13,6 +13,7 @@ const PROFILE_PREFIX = 'amazonenhanced-chromium-smoke-';
 const EDGE_TREE_PREFIX = 'amazonenhanced-edge-package-';
 const TIMEOUT_MS = 20000;
 const AD_MARKER = 'amze-smoke-ad';
+const MOVED_ASIN = 'B000000002';
 const BELGIAN_ASIN = 'B000000004';
 const UNKNOWN_STORE_ASIN = 'B000000005';
 
@@ -82,17 +83,21 @@ const ROUTES = Object.freeze([
   },
   {
     name: 'pdp',
-    url: 'https://www.amazon.com/amze-smoke/dp/B000000002',
+    url: `https://www.amazon.com/amze-smoke/dp/${MOVED_ASIN}`,
     html: `<!doctype html>
       <html><head><meta charset="utf-8"><title>PDP fixture</title></head><body>
         <main id="dp">
           <h1 id="productTitle">Core product</h1>
+          <div id="corePriceDisplay_desktop_feature_div">
+            <span class="a-price"><span class="a-offscreen">$19.99</span></span>
+          </div>
           <section id="buybox"><button id="core-buy-action">Add to Cart</button></section>
           <aside id="pdp-sponsored" data-component-type="sp-sponsored-result">Sponsored fixture</aside>
           <aside id="sp_detail">Sponsored shell</aside>
         </main>
       </body></html>`,
     expression: `(() => {
+      const history = document.querySelector('#amze-sparkline')?.shadowRoot?.textContent || '';
       const visible = selector => {
         const node = document.querySelector(selector);
         if (!node) return false;
@@ -103,7 +108,9 @@ const ROUTES = Object.freeze([
         && visible('#productTitle')
         && visible('#core-buy-action')
         && !document.querySelector('#pdp-sponsored')
-        && !visible('#sp_detail');
+        && !visible('#sp_detail')
+        && history.includes('Low 19.99')
+        && history.includes('Now $19.99');
     })()`
   },
   {
@@ -876,12 +883,16 @@ async function main() {
     assert.equal(sidePanel.value.layout, 'flex');
     assert.equal(sidePanel.value.separated, true);
     assert.match(sidePanel.value.empty, /Browse Amazon product pages/);
-    // Records written before the marketplace was stored have no domain.
+    // Prices saved before the store was recorded have none. The moved item was
+    // seen at the same price on another store an hour ago.
     const seeded = await evaluate(runtime.client, popup.sessionId, `chrome.runtime.sendMessage({
       type: 'AMZE_IDB_MERGE_PRICE_HISTORY',
-      entries: ['${BELGIAN_ASIN}', '${UNKNOWN_STORE_ASIN}'].map(asin => ({ asin, points: [{ p: 11, t: Date.now() - 86400000 }] }))
+      entries: [
+        ...['${BELGIAN_ASIN}', '${UNKNOWN_STORE_ASIN}'].map(asin => ({ asin, points: [{ p: 11, t: Date.now() - 86400000 }] })),
+        { asin: '${MOVED_ASIN}', points: [{ p: 19.99, t: Date.now() - 3600000, d: 'amazon.de' }] }
+      ]
     })`);
-    assert.deepEqual(seeded, { ok: true, imported: 2 });
+    assert.deepEqual(seeded, { ok: true, imported: 3 });
     const outcomes = [];
     for (const route of ROUTES) outcomes.push(await openFixture(runtime.client, route, adEvidence));
 
@@ -896,6 +907,7 @@ async function main() {
     );
     assert.deepEqual(historyLinks.value, [
       `https://www.amazon.com.be/dp/${BELGIAN_ASIN}`,
+      `https://www.amazon.com/dp/${MOVED_ASIN}`,
       `https://www.amazon.com/dp/${UNKNOWN_STORE_ASIN}`
     ]);
 

@@ -42,11 +42,15 @@
     return Array.from(byAsin.values());
   }
 
+  function lowestLocalPoint(points) {
+    return (Array.isArray(points) ? points : [])
+      .filter(point => point && Number.isFinite(Number(point.p)) && Number(point.p) > 0)
+      .reduce((lowest, point) => (!lowest || Number(point.p) < Number(lowest.p) ? point : lowest), null);
+  }
+
   function lowestLocalPrice(points) {
-    const prices = (Array.isArray(points) ? points : [])
-      .map(point => Number(point && point.p))
-      .filter(price => Number.isFinite(price) && price > 0);
-    return prices.length ? Math.min(...prices) : NaN;
+    const lowest = lowestLocalPoint(points);
+    return lowest ? Number(lowest.p) : NaN;
   }
 
   function buildPriceIndex(entries) {
@@ -61,6 +65,11 @@
 
   function decorateVariants(variants, entries, currentAsin, currentPrice) {
     const index = buildPriceIndex(entries);
+    const stores = {};
+    for (const entry of Array.isArray(entries) ? entries : []) {
+      const lowest = lowestLocalPoint(entry && entry.points);
+      if (lowest && lowest.d) stores[extractAsin(entry.asin)] = lowest.d;
+    }
     const activeAsin = extractAsin(currentAsin);
     const activePrice = Number(currentPrice);
     return mergeVariantRecords(variants).map(variant => {
@@ -73,7 +82,7 @@
       return Object.assign({}, variant, {
         lowestPrice: Number.isFinite(lowestPrice) ? lowestPrice : NaN,
         source
-      });
+      }, source === 'history' && stores[variant.asin] ? { domain: stores[variant.asin] } : {});
     });
   }
 

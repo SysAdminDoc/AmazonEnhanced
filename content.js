@@ -64,7 +64,9 @@
   const REDIRECT_STRIPPER = createLazyModuleApi('AmzeRedirectStripper');
   const NETWORK_RULES = createLazyModuleApi('AmzeNetworkRules');
   const PAGE_MARKETPLACE = NETWORK_RULES.marketplaceDomain(location.hostname);
-  const formatPrice = value => NETWORK_RULES.formatRecordedPrice(value, PAGE_MARKETPLACE);
+  // Prices saved before the store was recorded are shown as this page's store.
+  const formatPrice = (value, domain = PAGE_MARKETPLACE) => NETWORK_RULES.formatRecordedPrice(value, domain);
+  const formatPoint = point => formatPrice(point.p, point.d);
   const SPONSORED_DETECTION = createLazyModuleApi('AmzeSponsoredDetection');
   const HEALTH_REPORT = createLazyModuleApi('AmzeHealthReport');
   const PDP_DIFF = createLazyModuleApi('AmzePdpDiff');
@@ -2932,7 +2934,7 @@
       name.textContent = variant.label;
       const price = document.createElement('td');
       if (Number.isFinite(variant.lowestPrice)) {
-        price.textContent = formatPrice(variant.lowestPrice);
+        price.textContent = formatPrice(variant.lowestPrice, variant.domain);
         if (variant.source === 'current') price.title = 'Current price; local history will replace this after it is recorded.';
       } else {
         price.textContent = 'No local history';
@@ -3018,6 +3020,7 @@
         '[data-csa-c-delivery-time]'
       ], 180),
       variant: getSelectedPdpVariantLabel(),
+      domain: PAGE_MARKETPLACE,
       updatedAt: Date.now()
     });
   }
@@ -3052,7 +3055,7 @@
     candidates.forEach((candidate, index) => {
       const option = document.createElement('option');
       option.value = String(index);
-      const price = candidate.price === null ? 'price not recorded' : formatPrice(candidate.price);
+      const price = candidate.price === null ? 'price not recorded' : formatPrice(candidate.price, candidate.domain);
       option.textContent = `${candidate.title || candidate.asin} · ${candidate.asin} · ${price}`;
       select.appendChild(option);
     });
@@ -3146,7 +3149,7 @@
     const cutoff = Date.now() - (rangeDays * 24 * 60 * 60 * 1000);
     return (Array.isArray(points) ? points : [])
       .filter(point => point && Number.isFinite(Number(point.t)) && Number.isFinite(Number(point.p)) && Number(point.t) >= cutoff)
-      .map(point => ({ p: Number(point.p), t: Number(point.t) }))
+      .map(point => ({ ...point, p: Number(point.p), t: Number(point.t) }))
       .sort((a, b) => a.t - b.t);
   }
 
@@ -3167,8 +3170,9 @@
     if (!asin || !isFinite(price)) return;
     let points = await readPriceHistory(asin);
     const last = points[points.length - 1];
-    if (!last || Math.abs(last.p - price) > 0.01 || (Date.now() - last.t) > 86400000) {
-      points.push({ p: price, t: Date.now() });
+    if (!last || (last.d || 'amazon.com') !== PAGE_MARKETPLACE ||
+        Math.abs(last.p - price) > 0.01 || (Date.now() - last.t) > 86400000) {
+      points.push({ p: price, t: Date.now(), d: PAGE_MARKETPLACE });
       // Cap to last 60 entries per ASIN
       if (points.length > 60) points = points.slice(-60);
       await writePriceHistory(asin, points);
@@ -3207,7 +3211,7 @@
     const points = await readPriceHistory(asin);
     const cutoff = Date.now() - (30 * 24 * 60 * 60 * 1000);
     const recent = points
-      .filter(pt => pt && pt.t >= cutoff && Number.isFinite(pt.p))
+      .filter(pt => pt && pt.t >= cutoff && Number.isFinite(pt.p) && (!pt.d || pt.d === PAGE_MARKETPLACE))
       .map(pt => pt.p);
     if (recent.length < 2) return;
     const baseline = median(recent);
@@ -3240,6 +3244,8 @@
     if (!visiblePoints.length) return;
     const prices = visiblePoints.map(p => p.p);
     const min = Math.min(...prices), max = Math.max(...prices);
+    const low = formatPoint(visiblePoints[prices.indexOf(min)]);
+    const high = formatPoint(visiblePoints[prices.indexOf(max)]);
     const range = max - min || 1;
     const w = 280, h = 48;
     const stepX = w / Math.max(visiblePoints.length - 1, 1);
@@ -3249,9 +3255,9 @@
       const y = h - ((pt.p - min) / range) * (h - 6) - 3;
       d += (i === 0 ? 'M' : 'L') + x.toFixed(1) + ',' + y.toFixed(1) + ' ';
     });
-    const current = prices[prices.length - 1];
+    const current = formatPoint(visiblePoints[visiblePoints.length - 1]);
     const rangeLabel = `${rangeDays}-day`;
-    const sparklineLabel = `Price history for ${asin}, last ${rangeLabel}: ${visiblePoints.length} points, low ${formatPrice(min)}, high ${formatPrice(max)}, current ${formatPrice(current)}`;
+    const sparklineLabel = `Price history for ${asin}, last ${rangeLabel}: ${visiblePoints.length} points, low ${low}, high ${high}, current ${current}`;
     const panel = document.createElement('div');
     panel.id = 'amze-sparkline';
     panel.className = 'amze-pdp-badge';
@@ -3271,11 +3277,11 @@
     summary.style.fontSize = '12px';
     summary.style.marginTop = '2px';
     appendText(summary, 'Low ');
-    appendStrong(summary, formatPrice(min));
+    appendStrong(summary, low);
     appendText(summary, ' · High ');
-    appendStrong(summary, formatPrice(max));
+    appendStrong(summary, high);
     appendText(summary, ' · Now ');
-    appendStrong(summary, formatPrice(current));
+    appendStrong(summary, current);
     copy.appendChild(summary);
 
     const rangeControls = createTextElement('div', 'amze-sparkline-ranges');
@@ -3342,8 +3348,8 @@
     jsonBtn.style.padding = '3px 8px';
     jsonBtn.addEventListener('click', () => {
       const payload = typeof PRICE_HISTORY_IO.serializePriceHistory === 'function'
-        ? PRICE_HISTORY_IO.serializePriceHistory([{ asin, points, domain: PAGE_MARKETPLACE }])
-        : JSON.stringify({ format: 'AmazonEnhanced price history', version: 1, exportedAt: Date.now(), entries: [{ asin, points, domain: PAGE_MARKETPLACE }] }, null, 2);
+        ? PRICE_HISTORY_IO.serializePriceHistory([{ asin, points }])
+        : JSON.stringify({ format: 'AmazonEnhanced price history', version: 1, exportedAt: Date.now(), entries: [{ asin, points }] }, null, 2);
       const blob = new Blob([payload], { type: 'application/json' });
       downloadBlob(blob, `amazon-price-history-${asin}-${Date.now()}.json`);
       toast('Exported full JSON history for ' + asin);
@@ -3421,7 +3427,7 @@
     status.style.fontSize = '11px';
     status.style.color = 'var(--amze-text-muted, #9399b2)';
     if (existingAlert && !existingAlert.notified) {
-      status.textContent = 'Alert active: ' + formatPrice(existingAlert.target);
+      status.textContent = 'Alert active: ' + formatPrice(existingAlert.target, existingAlert.domain);
     } else if (existingAlert && existingAlert.notified) {
       status.textContent = 'Alert triggered!';
     }

@@ -22,6 +22,11 @@ test('filters local history to the selected day range and sorts points', () => {
   ]);
 });
 
+test('keeps the store on each point in a range', () => {
+  const points = [{ p: 12, t: NOW - DAY, d: 'amazon.de' }, { p: 20, t: NOW }];
+  assert.deepEqual(filterPointsByDays(points, 90, NOW), points);
+});
+
 test('creates a stable signature for redraw checks', () => {
   assert.equal(historySignature([{ p: 9.5, t: 20 }, { p: 10, t: 30 }]), '20:9.5|30:10');
 });

@@ -28,14 +28,18 @@ test('accepts legacy ASIN-to-points objects and merges duplicate points', () => 
   }]);
 });
 
-test('keeps the marketplace of the newest prices through export, import and merge', () => {
-  const german = { asin: 'B012345678', points: [{ p: 12, t: 100 }], domain: 'amazon.de' };
+test('keeps the store of each price through export, import and merge', () => {
+  const german = { asin: 'B012345678', points: [{ p: 12, t: 100, d: 'amazon.de' }] };
   assert.deepEqual(parsePriceHistoryImport(serializePriceHistory([german], 300)).entries, [german]);
-  const newer = { asin: 'B012345678', points: [{ p: 9, t: 200 }], domain: 'amazon.co.uk' };
-  assert.equal(mergeHistoryEntries([newer], [german])[0].domain, 'amazon.co.uk');
-  assert.equal(mergeHistoryEntries([german], [newer])[0].domain, 'amazon.co.uk');
-  const unsafe = { ...german, domain: 'amazon.de/../evil' };
-  assert.equal('domain' in mergeHistoryEntries([], [unsafe])[0], false);
+  const older = { asin: 'B012345678', points: [{ p: 25, t: 200 }] };
+  const both = [{ asin: 'B012345678', points: [{ p: 12, t: 100, d: 'amazon.de' }, { p: 25, t: 200 }] }];
+  assert.deepEqual(mergeHistoryEntries([older], [german]), both);
+  assert.deepEqual(mergeHistoryEntries([german], [older]), both);
+  const unlabeled = { asin: 'B012345678', points: [{ p: 12, t: 100 }] };
+  assert.deepEqual(mergeHistoryEntries([german], [unlabeled]), [german]);
+  for (const d of ['amazon.de/../evil', 'amazon.xyz', 'amazon.cn', 'evil.com', 7]) {
+    assert.deepEqual(mergeHistoryEntries([], [{ asin: 'B012345678', points: [{ p: 12, t: 100, d }] }]), [unlabeled]);
+  }
 });
 
 test('caps merged history at the existing per-ASIN storage limit', () => {

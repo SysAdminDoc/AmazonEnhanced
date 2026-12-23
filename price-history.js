@@ -24,7 +24,7 @@
     const cutoff = now - (Number.isFinite(range) && range > 0 ? range : 365) * DAY_MS;
     return points
       .filter(point => point && Number.isFinite(Number(point.t)) && Number.isFinite(Number(point.p)) && Number(point.t) >= cutoff)
-      .map(point => ({ p: Number(point.p), t: Number(point.t) }))
+      .map(point => ({ ...point, p: Number(point.p), t: Number(point.t) }))
       .sort((a, b) => a.t - b.t);
   }
 

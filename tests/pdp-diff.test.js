@@ -6,6 +6,7 @@ const {
   findDuplicateCandidates,
   diffSnapshots
 } = require('../pdp-diff.js');
+const { formatRecordedPrice } = require('../network-rules.js');
 
 test('normalizes bounded PDP snapshot fields', () => {
   const snapshot = normalizeSnapshot({
@@ -48,6 +49,13 @@ test('reports changed fields for side-by-side rendering', () => {
   assert.equal(rows.find(row => row.field === 'price').changed, true);
   assert.equal(rows.find(row => row.field === 'title').changed, false);
   assert.equal(rows.find(row => row.field === 'price').left, '$20.00');
+  const stores = diffSnapshots(
+    { asin: 'B000000001', price: 20, domain: 'amazon.com' },
+    { asin: 'B000000002', price: 17, domain: 'amazon.de' },
+    formatRecordedPrice
+  ).find(row => row.field === 'price');
+  assert.equal(stores.left, '$20.00');
+  assert.equal(stores.right, '17.00');
   const euros = diffSnapshots({ asin: 'B000000001', price: 20 }, { asin: 'B000000002', price: 17 }, value => value.toFixed(2));
   assert.equal(euros.find(row => row.field === 'price').left, '20.00');
 });

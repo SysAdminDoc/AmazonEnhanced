@@ -326,14 +326,13 @@ async function readPriceHistory(asin) {
   return record && Array.isArray(record.points) ? record.points : [];
 }
 
-async function writePriceHistory(asin, points, domain) {
+async function writePriceHistory(asin, points) {
   const key = normalizeAsin(asin);
   if (!key) return;
   await migrateLegacyStorageToIndexedDb();
   await idbPut('priceHistory', {
     asin: key,
-    points: Array.isArray(points) ? points : [],
-    ...(domain ? { domain } : {})
+    points: Array.isArray(points) ? points : []
   });
 }
 
@@ -837,7 +836,7 @@ async function checkPriceAlerts() {
           type: 'basic',
           iconUrl: 'icons/128.png',
           title: 'Price drop alert',
-          message: `${alert.title || asin} is now ${formatRecordedPrice(latest.p, record.domain)} (target: ${formatRecordedPrice(alert.target, alert.domain)})`,
+          message: `${alert.title || asin} is now ${formatRecordedPrice(latest.p, latest.d)} (target: ${formatRecordedPrice(alert.target, alert.domain)})`,
           priority: 2
         });
       } catch (e) {}
@@ -1255,7 +1254,7 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
 
   if (msg.type === 'AMZE_IDB_PUT_PRICE_HISTORY') {
     (async () => {
-      await writePriceHistory(msg.asin, msg.points, senderMarketplace(sender));
+      await writePriceHistory(msg.asin, msg.points);
       sendResponse({ ok: true });
     })().catch(() => sendResponse({ ok: false }));
     return true;

@@ -4,16 +4,15 @@
  */
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) {
-    module.exports = factory();
+    module.exports = factory(require('./network-rules.js'));
   } else {
-    root.AmzePriceHistoryIO = factory();
+    root.AmzePriceHistoryIO = factory(root.AmzeNetworkRules);
   }
-})(typeof globalThis !== 'undefined' ? globalThis : this, function () {
+})(typeof globalThis !== 'undefined' ? globalThis : this, function (networkRules) {
   const FORMAT = 'AmazonEnhanced price history';
   const VERSION = 1;
   const MAX_POINTS_PER_ASIN = 60;
   const ASIN_RE = /^[A-Z0-9]{10}$/;
-  const DOMAIN_RE = /^amazon(?:\.[a-z]{2,3}){1,2}$/;
 
   function extractAsin(value) {
     const text = String(value || '').trim();
@@ -46,7 +45,6 @@
 
   function normalizeHistoryEntries(payload, maxPoints = Infinity) {
     const byAsin = new Map();
-    const domains = new Map();
     for (const raw of rawEntries(payload)) {
       const asin = extractAsin(raw && (raw.asin || raw.id || raw.key));
       const points = Array.isArray(raw) ? raw : raw && (raw.points || raw.history || raw.values);
@@ -56,20 +54,17 @@
         const p = normalizePrice(point && (point.p ?? point.price ?? point.value));
         const t = normalizeTimestamp(point && (point.t ?? point.timestamp ?? point.date));
         if (!p || !t) continue;
-        existing.set(`${t}:${p}`, { p, t });
+        const key = `${t}:${p}`;
+        const d = networkRules.AMAZON_DOMAINS.includes(point.d) ? point.d : existing.get(key)?.d;
+        existing.set(key, d ? { p, t, d } : { p, t });
       }
       byAsin.set(asin, existing);
-      const domain = String(raw.domain || '');
-      if (DOMAIN_RE.test(domain)) {
-        const seenAt = Math.max(0, ...points.map(point => normalizeTimestamp(point && (point.t ?? point.timestamp ?? point.date))));
-        if (!domains.has(asin) || seenAt >= domains.get(asin).seenAt) domains.set(asin, { domain, seenAt });
-      }
     }
 
     return Array.from(byAsin.entries()).map(([asin, pointMap]) => {
       let points = Array.from(pointMap.values()).sort((a, b) => a.t - b.t);
       if (Number.isFinite(maxPoints)) points = points.slice(-maxPoints);
-      return domains.has(asin) ? { asin, points, domain: domains.get(asin).domain } : { asin, points };
+      return { asin, points };
     }).filter(entry => entry.points.length);
   }
 

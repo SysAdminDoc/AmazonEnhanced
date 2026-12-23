@@ -98,7 +98,7 @@
       const title = document.createElement('div');
       title.className = 'amze-sp-item-title';
       const link = document.createElement('a');
-      link.href = productUrl(entry.domain, entry.asin);
+      link.href = productUrl(entry.points[entry.points.length - 1].d, entry.asin);
       link.target = '_blank';
       link.rel = 'noreferrer noopener';
       link.textContent = entry.asin;

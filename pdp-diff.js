@@ -46,6 +46,7 @@
       availability: clean(source.availability, 120),
       shipping: clean(source.shipping, 180),
       variant: clean(source.variant, 120),
+      ...(source.domain ? { domain: clean(source.domain, 40) } : {}),
       updatedAt: Number.isFinite(source.updatedAt) ? source.updatedAt : now
     };
   }
@@ -89,7 +90,7 @@
   function displayValue(snapshot, field, formatPrice) {
     const value = snapshot && snapshot[field];
     if (value === null || value === undefined || value === '') return 'Not recorded';
-    if (field === 'price' || field === 'unitPrice') return formatPrice(Number(value));
+    if (field === 'price' || field === 'unitPrice') return formatPrice(Number(value), snapshot.domain);
     return String(value);
   }
 
