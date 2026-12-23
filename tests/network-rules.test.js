@@ -55,6 +55,11 @@ test('ad rules are scoped to observed ad endpoints and Amazon initiators', () =>
   assert.ok(built.some(rule => rule.condition.urlFilter === '||advertising.amazon.dev/'
     && !rule.condition.initiatorDomains));
   assert.ok(!built.some(rule => rule.condition.urlFilter.includes('fls-na.amazon.com')));
+  const sponsoredEvents = '/1/events/com.amazon.eel.SponsoredProductsEventTracking.prod';
+  assert.deepEqual(
+    built.map(rule => rule.condition.urlFilter).filter(filter => filter.includes('unagi')).sort(),
+    ['eu', 'fe', 'na'].map(region => `||unagi-${region}.amazon.com${sponsoredEvents}`)
+  );
   assert.equal(rules.buildAdBlockRules(false).length, 0);
 });
 

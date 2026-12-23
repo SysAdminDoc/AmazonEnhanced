@@ -25,7 +25,7 @@
   ]);
 
   const AFFILIATE_RULE_IDS = Object.freeze(AMAZON_DOMAINS.map((_domain, index) => index + 1));
-  const AD_RULE_IDS = Object.freeze([1001, 1002, 1003, 1004, 1005, 1006, 1007]);
+  const AD_RULE_IDS = Object.freeze([1001, 1002, 1003, 1004, 1005, 1006, 1007, 1008, 1009]);
   const MANAGED_RULE_IDS = Object.freeze([...AFFILIATE_RULE_IDS, ...AD_RULE_IDS]);
   const AMAZON_INITIATORS = Object.freeze([...AMAZON_DOMAINS, 'primevideo.com']);
   const AD_RESOURCE_TYPES = Object.freeze([
@@ -40,7 +40,9 @@
     '||advertising.amazon.dev/',
     '||ara.paa-reporting-advertising.amazon/',
     '||unagi-na.amazon.com/1/events/com.amazon.eel.SponsoredProductsEventTracking.prod',
-    '||m.media-amazon.com/images/G/01/ad-feedback/'
+    '||m.media-amazon.com/images/G/01/ad-feedback/',
+    '||unagi-eu.amazon.com/1/events/com.amazon.eel.SponsoredProductsEventTracking.prod',
+    '||unagi-fe.amazon.com/1/events/com.amazon.eel.SponsoredProductsEventTracking.prod'
   ]);
 
   function isAmazonHost(hostname) {

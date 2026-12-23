@@ -21,6 +21,8 @@ const AD_PROBE_URLS = Object.freeze([
   `https://advertising.amazon.dev/${AD_MARKER}.gif`,
   `https://ara.paa-reporting-advertising.amazon/${AD_MARKER}.gif`,
   `https://unagi-na.amazon.com/1/events/com.amazon.eel.SponsoredProductsEventTracking.prod/${AD_MARKER}`,
+  `https://unagi-eu.amazon.com/1/events/com.amazon.eel.SponsoredProductsEventTracking.prod.FRA/${AD_MARKER}`,
+  `https://unagi-fe.amazon.com/1/events/com.amazon.eel.SponsoredProductsEventTracking.prod/${AD_MARKER}`,
   `https://m.media-amazon.com/images/G/01/ad-feedback/${AD_MARKER}.gif`
 ]);
 
@@ -661,7 +663,7 @@ async function verifyDynamicRules(client, serviceWorker) {
     [...networkRules.MANAGED_RULE_IDS].sort((a, b) => a - b),
     'managed dynamic rule IDs differ from network-rules.js'
   );
-  assert.equal(rules.filter(rule => rule.action?.type === 'block').length, 7, 'expected seven blocking rules');
+  assert.equal(rules.filter(rule => rule.action?.type === 'block').length, networkRules.AD_RULE_IDS.length, 'expected every blocking rule');
   assert.equal(rules.filter(rule => rule.action?.type === 'redirect').length, networkRules.AMAZON_DOMAINS.length, 'expected one redirect rule per marketplace');
   return { sessionId, rules };
 }

@@ -3,6 +3,7 @@
 ## Unreleased
 
 - Added Amazon Ireland, Belgium and South Africa. Belgian pages are covered in Dutch, French and English.
+- Hide Sponsored now blocks sponsored-product tracking on Amazon's European and Asia-Pacific servers too. Only the North American one was blocked before.
 
 ## [2.0.18] (2026-09-09)
 
