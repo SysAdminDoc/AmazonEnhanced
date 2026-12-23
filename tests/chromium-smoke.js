@@ -654,7 +654,7 @@ async function verifyDynamicRules(client, serviceWorker) {
       const rules = await chrome.declarativeNetRequest.getDynamicRules();
       return rules.length === ${networkRules.MANAGED_RULE_IDS.length} ? rules : null;
     })()`,
-    '27 managed dynamic rules'
+    'all managed dynamic rules'
   );
   assert.deepEqual(
     rules.map(rule => rule.id).sort((a, b) => a - b),
@@ -662,7 +662,7 @@ async function verifyDynamicRules(client, serviceWorker) {
     'managed dynamic rule IDs differ from network-rules.js'
   );
   assert.equal(rules.filter(rule => rule.action?.type === 'block').length, 7, 'expected seven blocking rules');
-  assert.equal(rules.filter(rule => rule.action?.type === 'redirect').length, 20, 'expected 20 redirect rules');
+  assert.equal(rules.filter(rule => rule.action?.type === 'redirect').length, networkRules.AMAZON_DOMAINS.length, 'expected one redirect rule per marketplace');
   return { sessionId, rules };
 }
 
@@ -862,7 +862,7 @@ async function main() {
     console.log(`Chromium: ${binary}`);
     console.log(`Package: ${packageTree.temporaryTree ? 'generated Edge ZIP tree' : 'dist release tree'}`);
     console.log(`Extension: ${extensionId} (${serviceWorker.url})`);
-    console.log(`Dynamic rules: ${rules.length} (7 block / 20 redirect)`);
+    console.log(`Dynamic rules: ${rules.length} (${networkRules.AD_RULE_IDS.length} block / ${networkRules.AMAZON_DOMAINS.length} redirect)`);
     console.log('Settings: 10 tabs; OpenCorporates permission optional, available, and not pre-granted');
     console.log('Side panel: manifest mapping and empty state verified');
     console.log(`Routes: ${outcomes.map(outcome => outcome.title.replace(' fixture', '')).join(', ')}`);

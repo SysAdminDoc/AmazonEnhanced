@@ -10,7 +10,7 @@
     'amazon.it', 'amazon.es', 'amazon.nl', 'amazon.pl', 'amazon.se',
     'amazon.com.tr', 'amazon.in', 'amazon.co.jp', 'amazon.com.au',
     'amazon.com.mx', 'amazon.com.br', 'amazon.sg', 'amazon.sa',
-    'amazon.ae', 'amazon.eg'
+    'amazon.ae', 'amazon.eg', 'amazon.ie', 'amazon.com.be', 'amazon.co.za'
   ]);
 
   // Only attribution and analytics keys belong here. Product/search state such

@@ -63,7 +63,7 @@ async function writeReleaseManifest() {
   const manifest = await readJson('manifest.json');
   const locales = await readJson('locales.json');
   const patterns = locales.locales.map(entry => entry.pattern).filter(Boolean);
-  if (patterns.length !== 20) throw new Error(`expected 20 locale patterns, found ${patterns.length}`);
+  if (patterns.length !== 23) throw new Error(`expected 23 locale patterns, found ${patterns.length}`);
   for (const script of manifest.content_scripts || []) {
     if ((script.matches || []).some(match => match.includes('amazon.'))) {
       script.matches = patterns.concat((script.matches || []).filter(match => !match.includes('amazon.')));

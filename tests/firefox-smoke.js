@@ -469,7 +469,7 @@ async function main() {
     console.log(`Firefox: ${firefox}`);
     console.log(`Profile: isolated (${profile})`);
     console.log(`Extension: ${addonId} (temporary XPI)`);
-    console.log(`Dynamic rules: ${platform.rules.length} (7 block / 20 redirect)`);
+    console.log(`Dynamic rules: ${platform.rules.length} (${networkRules.AD_RULE_IDS.length} block / ${networkRules.AMAZON_DOMAINS.length} redirect)`);
     console.log('Settings: 10 tabs; OpenCorporates permission optional, available, and not pre-granted');
     console.log('Sidebar: manifest mapping and empty state verified');
     console.log(`Routes: ${routes.map(route => route.title.replace(' fixture', '')).join(', ')}`);

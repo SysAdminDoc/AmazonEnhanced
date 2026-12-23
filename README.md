@@ -31,7 +31,7 @@ AmazonEnhanced is a free desktop browser extension for people who want Amazon's 
 - **Compare the prices you've actually seen.** Local history, unit-price estimates and variant comparisons add context to a listing. No price-history account is required.
 - Export visible orders or wishlists when you need your own copy. Review summaries and seller labels provide extra context, with the limitations below.
 
-The [guide](docs/guide.md) covers all ten settings sections, data exports and the 20 declared Amazon marketplaces. Walmart, Target, Best Buy and Etsy have separate visible-review helpers, not the full Amazon feature set.
+The [guide](docs/guide.md) covers all ten settings sections, data exports and the supported Amazon marketplaces. Walmart, Target, Best Buy and Etsy have separate visible-review helpers, not the full Amazon feature set.
 
 ## Install
 

@@ -1,13 +1,30 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const rules = require('../network-rules.js');
+const locales = require('../locales.json');
+const manifest = require('../manifest.json');
 
 test('recognizes only supported Amazon marketplace hosts', () => {
   assert.equal(rules.isAmazonHost('www.amazon.com'), true);
   assert.equal(rules.isAmazonHost('smile.amazon.co.uk'), true);
+  for (const host of ['www.amazon.ie', 'www.amazon.com.be', 'www.amazon.co.za']) {
+    assert.equal(rules.isAmazonHost(host), true, host);
+  }
   assert.equal(rules.isAmazonHost('amazon.com.evil.example'), false);
   assert.equal(rules.isAmazonHost('foo.amazon.invalid'), false);
   assert.equal(rules.isAmazonHost('amazon-example.com'), false);
+});
+
+test('every marketplace has a network rule, host access, scripts and page resources', () => {
+  const patterns = locales.locales.map(entry => entry.pattern).sort();
+  const amazonOnly = matches => matches.filter(match => match.includes('.amazon.')).sort();
+  assert.deepEqual([...rules.AMAZON_DOMAINS].sort(), locales.locales.map(entry => entry.domain).sort());
+  assert.deepEqual(amazonOnly(manifest.host_permissions), patterns);
+  const blocks = [...manifest.content_scripts, ...manifest.web_accessible_resources]
+    .map(block => amazonOnly(block.matches))
+    .filter(matches => matches.length);
+  assert.equal(blocks.length, 3);
+  for (const matches of blocks) assert.deepEqual(matches, patterns);
 });
 
 test('tracking cleanup keeps product and search state', () => {

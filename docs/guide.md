@@ -73,6 +73,6 @@ OpenCorporates is the optional external lookup. Seller names and the supplied AP
 
 ## Declared marketplaces
 
-Amazon `.com`, `.co.uk`, `.ca`, `.de`, `.fr`, `.it`, `.es`, `.nl`, `.pl`, `.se`, `.com.tr`, `.in`, `.co.jp`, `.com.au`, `.com.mx`, `.com.br`, `.sg`, `.sa`, `.ae` and `.eg` are declared in the manifest. Structural fixtures cover localized sponsorship labels. This doesn't establish that every feature works on every current regional page.
+Amazon `.com`, `.co.uk`, `.ca`, `.de`, `.fr`, `.it`, `.es`, `.nl`, `.pl`, `.se`, `.com.tr`, `.in`, `.co.jp`, `.com.au`, `.com.mx`, `.com.br`, `.sg`, `.sa`, `.ae` and `.eg` are declared in the manifest. Ireland (`.ie`), Belgium (`.com.be`) and South Africa (`.co.za`) are in the source now and arrive with the next release. Structural fixtures cover localized sponsorship labels. This doesn't establish that every feature works on every current regional page.
 
 The four other retailers have visible-review helpers only. Prime Video support hides selected promotional elements; it doesn't guarantee ad-free video.

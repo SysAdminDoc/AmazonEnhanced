@@ -41,6 +41,9 @@
     "*://*.amazon.sa/*",
     "*://*.amazon.ae/*",
     "*://*.amazon.eg/*",
+    "*://*.amazon.ie/*",
+    "*://*.amazon.com.be/*",
+    "*://*.amazon.co.za/*",
     "*://*.walmart.com/*",
     "*://*.target.com/*",
     "*://*.bestbuy.com/*",
@@ -88,7 +91,10 @@
         "*://*.amazon.sg/*",
         "*://*.amazon.sa/*",
         "*://*.amazon.ae/*",
-        "*://*.amazon.eg/*"
+        "*://*.amazon.eg/*",
+        "*://*.amazon.ie/*",
+        "*://*.amazon.com.be/*",
+        "*://*.amazon.co.za/*"
       ],
       "js": ["early-inject.js"],
       "css": ["theme.css"],
@@ -116,7 +122,10 @@
         "*://*.amazon.sg/*",
         "*://*.amazon.sa/*",
         "*://*.amazon.ae/*",
-        "*://*.amazon.eg/*"
+        "*://*.amazon.eg/*",
+        "*://*.amazon.ie/*",
+        "*://*.amazon.com.be/*",
+        "*://*.amazon.co.za/*"
       ],
       "js": ["feature-modules.js", "network-rules.js", "sponsored-detection.js", "health-report.js", "mutation-queue.js", "shadow-ui.js", "error-buffer.js", "session-state.js", "review-corpus.js", "content.js"],
       "run_at": "document_end",
@@ -164,6 +173,9 @@
         "*://*.amazon.sa/*",
         "*://*.amazon.ae/*",
         "*://*.amazon.eg/*",
+        "*://*.amazon.ie/*",
+        "*://*.amazon.com.be/*",
+        "*://*.amazon.co.za/*",
         "*://*.walmart.com/*",
         "*://*.target.com/*",
         "*://*.bestbuy.com/*",

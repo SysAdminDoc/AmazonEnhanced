@@ -49,6 +49,9 @@
     "sg": ["Sponsored", "Ad"],
     "sa": ["إعلان", "برعاية", "Sponsored", "Ad"],
     "ae": ["إعلان", "برعاية", "Sponsored", "Ad"],
-    "eg": ["إعلان", "برعاية", "Sponsored", "Ad"]
+    "eg": ["إعلان", "برعاية", "Sponsored", "Ad"],
+    "ie": ["Sponsored", "Ad"],
+    "com.be": ["Gesponsord", "Sponsorisé", "Sponsored", "Ad"],
+    "co.za": ["Sponsored", "Ad"]
   }
 }

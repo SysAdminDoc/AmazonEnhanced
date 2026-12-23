@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Added Amazon Ireland, Belgium and South Africa. Belgian pages are covered in Dutch, French and English.
+
 ## [2.0.18] (2026-09-09)
 
 - Rewrote the README around installation and everyday use, with an illustrated guide and explicit limits for local price history and review heuristics.

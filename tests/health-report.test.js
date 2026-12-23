@@ -144,11 +144,11 @@ test('detects missing, stale, and structurally mismatched managed request rules'
     actual,
     expected,
     networkRules.MANAGED_RULE_IDS,
-    { lastSync: { attemptedAt: 500, status: 'ok', expectedCount: 27, installedCount: 27 } }
+    { lastSync: { attemptedAt: 500, status: 'ok', expectedCount: expected.length, installedCount: expected.length } }
   );
   assert.equal(audit.status, 'degraded');
-  assert.equal(audit.expectedCount, 27);
-  assert.equal(audit.installedCount, 26);
+  assert.equal(audit.expectedCount, networkRules.MANAGED_RULE_IDS.length);
+  assert.equal(audit.installedCount, networkRules.MANAGED_RULE_IDS.length - 1);
   assert.deepEqual(audit.missingRuleIds, [networkRules.AD_RULE_IDS.at(-1)]);
   assert.deepEqual(audit.mismatchedRuleIds, [networkRules.AFFILIATE_RULE_IDS[0]]);
 
@@ -159,7 +159,7 @@ test('detects missing, stale, and structurally mismatched managed request rules'
   );
   assert.equal(disabledAudit.status, 'degraded');
   assert.equal(disabledAudit.expectedCount, 0);
-  assert.equal(disabledAudit.unexpectedRuleIds.length, 27);
+  assert.equal(disabledAudit.unexpectedRuleIds.length, networkRules.MANAGED_RULE_IDS.length);
 });
 
 test('stores only the latest bounded structural snapshot per route', async () => {

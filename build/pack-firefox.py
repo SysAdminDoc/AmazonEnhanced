@@ -41,8 +41,8 @@ def build_manifest() -> dict:
         manifest = json.load(handle)
 
     patterns = _read_locale_patterns()
-    if len(patterns) != 20:
-        raise ValueError(f"expected 20 Amazon locale patterns, found {len(patterns)}")
+    if len(patterns) != 23:
+        raise ValueError(f"expected 23 Amazon locale patterns, found {len(patterns)}")
 
     manifest["browser_specific_settings"] = {
         "gecko": {

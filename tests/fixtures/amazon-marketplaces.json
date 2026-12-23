@@ -37,6 +37,9 @@
     { "domain": "amazon.sg", "tld": "sg", "labels": ["Sponsored", "Ad"] },
     { "domain": "amazon.sa", "tld": "sa", "labels": ["إعلان", "برعاية", "Sponsored", "Ad"] },
     { "domain": "amazon.ae", "tld": "ae", "labels": ["إعلان", "برعاية", "Sponsored", "Ad"] },
-    { "domain": "amazon.eg", "tld": "eg", "labels": ["إعلان", "برعاية", "Sponsored", "Ad"] }
+    { "domain": "amazon.eg", "tld": "eg", "labels": ["إعلان", "برعاية", "Sponsored", "Ad"] },
+    { "domain": "amazon.ie", "tld": "ie", "labels": ["Sponsored", "Ad"] },
+    { "domain": "amazon.com.be", "tld": "com.be", "labels": ["Gesponsord", "Sponsorisé", "Sponsored", "Ad"] },
+    { "domain": "amazon.co.za", "tld": "co.za", "labels": ["Sponsored", "Ad"] }
   ]
 }

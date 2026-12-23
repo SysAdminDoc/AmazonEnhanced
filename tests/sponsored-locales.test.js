@@ -46,8 +46,8 @@ function auditTemplate(marketplace, templateName) {
   });
 }
 
-test('declares exact-label fixtures for all 20 marketplace patterns', () => {
-  assert.equal(fixtures.marketplaces.length, 20);
+test('declares exact-label fixtures for all 23 marketplace patterns', () => {
+  assert.equal(fixtures.marketplaces.length, 23);
   assert.deepEqual(
     fixtures.marketplaces.map(({ domain, tld }) => ({ domain, tld })),
     locales.locales.map(({ domain, tld }) => ({ domain, tld }))

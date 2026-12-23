@@ -34,8 +34,8 @@ def build_zip() -> Path:
         raise ValueError("Edge package must use Manifest V3")
     if manifest.get("background", {}).get("service_worker") != "background.js":
         raise ValueError("Edge package must use background.js as its service worker")
-    if len(patterns) != 20:
-        raise ValueError(f"expected 20 Amazon locale patterns, found {len(patterns)}")
+    if len(patterns) != 23:
+        raise ValueError(f"expected 23 Amazon locale patterns, found {len(patterns)}")
     expected = set(patterns)
     if any(any("amazon." in match for match in script.get("matches", [])) and set(script.get("matches", [])) != expected for script in manifest.get("content_scripts", [])):
         raise ValueError("content-script locale patterns do not match locales.json")

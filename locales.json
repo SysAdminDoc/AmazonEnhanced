@@ -19,6 +19,9 @@
     { "domain": "amazon.sg", "tld": "sg", "pattern": "*://*.amazon.sg/*" },
     { "domain": "amazon.sa", "tld": "sa", "pattern": "*://*.amazon.sa/*" },
     { "domain": "amazon.ae", "tld": "ae", "pattern": "*://*.amazon.ae/*" },
-    { "domain": "amazon.eg", "tld": "eg", "pattern": "*://*.amazon.eg/*" }
+    { "domain": "amazon.eg", "tld": "eg", "pattern": "*://*.amazon.eg/*" },
+    { "domain": "amazon.ie", "tld": "ie", "pattern": "*://*.amazon.ie/*" },
+    { "domain": "amazon.com.be", "tld": "com.be", "pattern": "*://*.amazon.com.be/*" },
+    { "domain": "amazon.co.za", "tld": "co.za", "pattern": "*://*.amazon.co.za/*" }
   ]
 }
