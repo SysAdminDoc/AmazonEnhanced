@@ -13,6 +13,8 @@ const PROFILE_PREFIX = 'amazonenhanced-chromium-smoke-';
 const EDGE_TREE_PREFIX = 'amazonenhanced-edge-package-';
 const TIMEOUT_MS = 20000;
 const AD_MARKER = 'amze-smoke-ad';
+const BELGIAN_ASIN = 'B000000004';
+const UNKNOWN_STORE_ASIN = 'B000000005';
 
 const AD_PROBE_URLS = Object.freeze([
   `https://amazon-adsystem.com/${AD_MARKER}.gif`,
@@ -102,6 +104,30 @@ const ROUTES = Object.freeze([
         && visible('#core-buy-action')
         && !document.querySelector('#pdp-sponsored')
         && !visible('#sp_detail');
+    })()`
+  },
+  {
+    name: 'belgium-pdp',
+    url: `https://www.amazon.com.be/amze-smoke/dp/${BELGIAN_ASIN}`,
+    html: `<!doctype html>
+      <html lang="nl-be"><head><meta charset="utf-8"><title>Belgium PDP fixture</title></head><body>
+        <main id="dp">
+          <h1 id="productTitle">Bureaulamp</h1>
+          <div id="corePriceDisplay_desktop_feature_div">
+            <span class="a-price"><span class="a-offscreen">12,50 €</span></span>
+          </div>
+          <aside id="belgium-sponsored" data-component-type="sp-sponsored-result">
+            <span class="puis-sponsored-label-text">Gesponsord</span>
+          </aside>
+        </main>
+      </body></html>`,
+    expression: `(() => {
+      const history = document.querySelector('#amze-sparkline')?.shadowRoot?.textContent || '';
+      return document.documentElement.dataset.amzeReady === '1'
+        && !document.querySelector('#belgium-sponsored')
+        && history.includes('12.50')
+        && history.includes('11.00')
+        && !history.includes('$');
     })()`
   },
   {
@@ -850,8 +876,28 @@ async function main() {
     assert.equal(sidePanel.value.layout, 'flex');
     assert.equal(sidePanel.value.separated, true);
     assert.match(sidePanel.value.empty, /Browse Amazon product pages/);
+    // Records written before the marketplace was stored have no domain.
+    const seeded = await evaluate(runtime.client, popup.sessionId, `chrome.runtime.sendMessage({
+      type: 'AMZE_IDB_MERGE_PRICE_HISTORY',
+      entries: ['${BELGIAN_ASIN}', '${UNKNOWN_STORE_ASIN}'].map(asin => ({ asin, points: [{ p: 11, t: Date.now() - 86400000 }] }))
+    })`);
+    assert.deepEqual(seeded, { ok: true, imported: 2 });
     const outcomes = [];
     for (const route of ROUTES) outcomes.push(await openFixture(runtime.client, route, adEvidence));
+
+    const historyLinks = await inspectExtensionPage(
+      runtime.client,
+      `chrome-extension://${extensionId}/sidepanel.html`,
+      `(() => {
+        const links = Array.from(document.querySelectorAll('#sp-list a'), link => link.href).sort();
+        return links.length ? links : null;
+      })()`,
+      'side-panel product links'
+    );
+    assert.deepEqual(historyLinks.value, [
+      `https://www.amazon.com.be/dp/${BELGIAN_ASIN}`,
+      `https://www.amazon.com/dp/${UNKNOWN_STORE_ASIN}`
+    ]);
 
     assert.deepEqual(adEvidence.responses, [], 'a known ad request returned a response');
     assert.deepEqual(adEvidence.escaped, [], 'a known ad request escaped DNR and reached the safety interceptor');
@@ -866,7 +912,7 @@ async function main() {
     console.log(`Extension: ${extensionId} (${serviceWorker.url})`);
     console.log(`Dynamic rules: ${rules.length} (${networkRules.AD_RULE_IDS.length} block / ${networkRules.AMAZON_DOMAINS.length} redirect)`);
     console.log('Settings: 10 tabs; OpenCorporates permission optional, available, and not pre-granted');
-    console.log('Side panel: manifest mapping and empty state verified');
+    console.log('Side panel: manifest mapping, empty state and marketplace links verified');
     console.log(`Routes: ${outcomes.map(outcome => outcome.title.replace(' fixture', '')).join(', ')}`);
     console.log(`Ad probes: ${AD_PROBE_URLS.length + 1} blocked before response; visible ad shells: 0`);
   } catch (error) {

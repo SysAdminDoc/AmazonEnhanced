@@ -18,6 +18,10 @@
   function $(sel, root) { return (root || document).querySelector(sel); }
   function $$(sel, root) { return Array.from((root || document).querySelectorAll(sel)); }
 
+  function productUrl(domain, asin) {
+    return `https://www.${globalThis.AmzeNetworkRules.marketplaceDomain(domain) || 'amazon.com'}/dp/${asin}`;
+  }
+
   function sendMessage(msg) {
     return new Promise(resolve => {
       try {
@@ -94,7 +98,7 @@
       const title = document.createElement('div');
       title.className = 'amze-sp-item-title';
       const link = document.createElement('a');
-      link.href = `https://www.amazon.com/dp/${entry.asin}`;
+      link.href = productUrl(entry.domain, entry.asin);
       link.target = '_blank';
       link.rel = 'noreferrer noopener';
       link.textContent = entry.asin;
@@ -157,7 +161,7 @@
       const title = document.createElement('div');
       title.className = 'amze-sp-item-title';
       const link = document.createElement('a');
-      link.href = `https://www.amazon.com/dp/${asin}`;
+      link.href = productUrl(alert.domain, asin);
       link.target = '_blank';
       link.rel = 'noreferrer noopener';
       link.textContent = alert.title || asin;

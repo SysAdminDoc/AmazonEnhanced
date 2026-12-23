@@ -4,6 +4,8 @@
 
 - Added Amazon Ireland, Belgium and South Africa. Belgian pages are covered in Dutch, French and English.
 - Hide Sponsored now blocks sponsored-product tracking on Amazon's European and Asia-Pacific servers too. Only the North American one was blocked before.
+- Links in the side panel open the Amazon store where you saw the item. They always went to amazon.com before.
+- Price alerts and on-page price history no longer put a dollar sign on prices from other Amazon stores.
 
 ## [2.0.18] (2026-09-09)
 

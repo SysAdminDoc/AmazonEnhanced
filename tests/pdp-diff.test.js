@@ -47,4 +47,7 @@ test('reports changed fields for side-by-side rendering', () => {
   );
   assert.equal(rows.find(row => row.field === 'price').changed, true);
   assert.equal(rows.find(row => row.field === 'title').changed, false);
+  assert.equal(rows.find(row => row.field === 'price').left, '$20.00');
+  const euros = diffSnapshots({ asin: 'B000000001', price: 20 }, { asin: 'B000000002', price: 17 }, value => value.toFixed(2));
+  assert.equal(euros.find(row => row.field === 'price').left, '20.00');
 });

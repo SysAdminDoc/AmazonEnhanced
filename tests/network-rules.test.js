@@ -27,6 +27,16 @@ test('every marketplace has a network rule, host access, scripts and page resour
   for (const matches of blocks) assert.deepEqual(matches, patterns);
 });
 
+test('names the marketplace for a host and keeps the dollar sign to amazon.com', () => {
+  assert.equal(rules.marketplaceDomain('www.amazon.com.be'), 'amazon.com.be');
+  assert.equal(rules.marketplaceDomain('smile.amazon.co.uk'), 'amazon.co.uk');
+  assert.equal(rules.marketplaceDomain('amazon.de.evil.example'), '');
+  assert.equal(rules.marketplaceDomain(undefined), '');
+  assert.equal(rules.formatRecordedPrice(12.5, 'amazon.com'), '$12.50');
+  assert.equal(rules.formatRecordedPrice(12.5, ''), '$12.50');
+  assert.equal(rules.formatRecordedPrice(12.5, 'amazon.de'), '12.50');
+});
+
 test('tracking cleanup keeps product and search state', () => {
   for (const key of ['keywords', 'psc', 'sr', 'th']) {
     assert.equal(rules.STRIP_PARAMS.includes(key), false, `${key} must be preserved`);

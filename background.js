@@ -326,13 +326,14 @@ async function readPriceHistory(asin) {
   return record && Array.isArray(record.points) ? record.points : [];
 }
 
-async function writePriceHistory(asin, points) {
+async function writePriceHistory(asin, points, domain) {
   const key = normalizeAsin(asin);
   if (!key) return;
   await migrateLegacyStorageToIndexedDb();
   await idbPut('priceHistory', {
     asin: key,
-    points: Array.isArray(points) ? points : []
+    points: Array.isArray(points) ? points : [],
+    ...(domain ? { domain } : {})
   });
 }
 
@@ -542,7 +543,7 @@ async function purgePriceHistoryRetention(now = Date.now()) {
     const retained = points.filter((point) => toFiniteTimestamp(point && point.t) >= cutoff);
     if (retained.length === points.length) continue;
     if (retained.length) {
-      entriesToPut.push({ asin: key, points: retained });
+      entriesToPut.push({ ...entry, asin: key, points: retained });
     } else {
       keysToDelete.push(key);
     }
@@ -818,6 +819,7 @@ async function writePriceAlerts(map) {
 }
 
 async function checkPriceAlerts() {
+  const { formatRecordedPrice } = globalThis.AmzeNetworkRules;
   const { amzeSettings } = await chrome.storage.local.get(['amzeSettings']);
   if (!amzeSettings || !amzeSettings.flags || !amzeSettings.flags.priceAlert) return;
   const alerts = await readPriceAlerts();
@@ -835,7 +837,7 @@ async function checkPriceAlerts() {
           type: 'basic',
           iconUrl: 'icons/128.png',
           title: 'Price drop alert',
-          message: `${alert.title || asin} is now $${latest.p.toFixed(2)} (target: $${alert.target.toFixed(2)})`,
+          message: `${alert.title || asin} is now ${formatRecordedPrice(latest.p, record.domain)} (target: ${formatRecordedPrice(alert.target, alert.domain)})`,
           priority: 2
         });
       } catch (e) {}
@@ -1132,6 +1134,14 @@ function isTrustedAmazonContentScript(sender) {
   }
 }
 
+function senderMarketplace(sender) {
+  try {
+    return globalThis.AmzeNetworkRules.marketplaceDomain(new URL(sender.url || sender.tab.url).hostname);
+  } catch (error) {
+    return '';
+  }
+}
+
 chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   if (!msg || !msg.type) return;
 
@@ -1245,7 +1255,7 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
 
   if (msg.type === 'AMZE_IDB_PUT_PRICE_HISTORY') {
     (async () => {
-      await writePriceHistory(msg.asin, msg.points);
+      await writePriceHistory(msg.asin, msg.points, senderMarketplace(sender));
       sendResponse({ ok: true });
     })().catch(() => sendResponse({ ok: false }));
     return true;
@@ -1428,6 +1438,7 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
         alerts[key] = {
           target: Number(msg.target),
           title: String(msg.title || key).slice(0, 100),
+          domain: senderMarketplace(sender),
           createdAt: Date.now(),
           notified: false
         };

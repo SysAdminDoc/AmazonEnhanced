@@ -63,6 +63,8 @@
   const SMART_SORT = createLazyModuleApi('AmzeSmartSort');
   const REDIRECT_STRIPPER = createLazyModuleApi('AmzeRedirectStripper');
   const NETWORK_RULES = createLazyModuleApi('AmzeNetworkRules');
+  const PAGE_MARKETPLACE = NETWORK_RULES.marketplaceDomain(location.hostname);
+  const formatPrice = value => NETWORK_RULES.formatRecordedPrice(value, PAGE_MARKETPLACE);
   const SPONSORED_DETECTION = createLazyModuleApi('AmzeSponsoredDetection');
   const HEALTH_REPORT = createLazyModuleApi('AmzeHealthReport');
   const PDP_DIFF = createLazyModuleApi('AmzePdpDiff');
@@ -2930,7 +2932,7 @@
       name.textContent = variant.label;
       const price = document.createElement('td');
       if (Number.isFinite(variant.lowestPrice)) {
-        price.textContent = '$' + variant.lowestPrice.toFixed(2);
+        price.textContent = formatPrice(variant.lowestPrice);
         if (variant.source === 'current') price.title = 'Current price; local history will replace this after it is recorded.';
       } else {
         price.textContent = 'No local history';
@@ -3050,7 +3052,7 @@
     candidates.forEach((candidate, index) => {
       const option = document.createElement('option');
       option.value = String(index);
-      const price = candidate.price === null ? 'price not recorded' : '$' + candidate.price.toFixed(2);
+      const price = candidate.price === null ? 'price not recorded' : formatPrice(candidate.price);
       option.textContent = `${candidate.title || candidate.asin} · ${candidate.asin} · ${price}`;
       select.appendChild(option);
     });
@@ -3069,7 +3071,7 @@
       const table = document.createElement('table');
       table.className = 'amze-pdp-diff-table';
       table.setAttribute('aria-label', 'Side-by-side PDP listing differences');
-      const rows = typeof PDP_DIFF.diffSnapshots === 'function' ? PDP_DIFF.diffSnapshots(snapshot, candidate) : [];
+      const rows = typeof PDP_DIFF.diffSnapshots === 'function' ? PDP_DIFF.diffSnapshots(snapshot, candidate, formatPrice) : [];
       rows.forEach(row => {
         const tr = document.createElement('tr');
         if (row.changed) tr.className = 'amze-pdp-diff-changed';
@@ -3186,8 +3188,8 @@
     note.id = 'amze-deal-normalizer';
     note.className = 'amze-pdp-badge amze-pdp-warn';
     appendStrong(note, 'Deal label normalized:');
-    appendText(note, ' current price $' + currentPrice.toFixed(2));
-    appendText(note, ' matches your recent local baseline of $' + baselinePrice.toFixed(2));
+    appendText(note, ' current price ' + formatPrice(currentPrice));
+    appendText(note, ' matches your recent local baseline of ' + formatPrice(baselinePrice));
     appendText(note, ' from ' + pointCount + ' price-history points.');
     const target = document.querySelector('#corePriceDisplay_desktop_feature_div, #price, #centerCol');
     if (target) mountPdpElement(note, target, 'after');
@@ -3249,7 +3251,7 @@
     });
     const current = prices[prices.length - 1];
     const rangeLabel = `${rangeDays}-day`;
-    const sparklineLabel = `Price history for ${asin}, last ${rangeLabel}: ${visiblePoints.length} points, low $${min.toFixed(2)}, high $${max.toFixed(2)}, current $${current.toFixed(2)}`;
+    const sparklineLabel = `Price history for ${asin}, last ${rangeLabel}: ${visiblePoints.length} points, low ${formatPrice(min)}, high ${formatPrice(max)}, current ${formatPrice(current)}`;
     const panel = document.createElement('div');
     panel.id = 'amze-sparkline';
     panel.className = 'amze-pdp-badge';
@@ -3269,11 +3271,11 @@
     summary.style.fontSize = '12px';
     summary.style.marginTop = '2px';
     appendText(summary, 'Low ');
-    appendStrong(summary, '$' + min.toFixed(2));
+    appendStrong(summary, formatPrice(min));
     appendText(summary, ' · High ');
-    appendStrong(summary, '$' + max.toFixed(2));
+    appendStrong(summary, formatPrice(max));
     appendText(summary, ' · Now ');
-    appendStrong(summary, '$' + current.toFixed(2));
+    appendStrong(summary, formatPrice(current));
     copy.appendChild(summary);
 
     const rangeControls = createTextElement('div', 'amze-sparkline-ranges');
@@ -3340,8 +3342,8 @@
     jsonBtn.style.padding = '3px 8px';
     jsonBtn.addEventListener('click', () => {
       const payload = typeof PRICE_HISTORY_IO.serializePriceHistory === 'function'
-        ? PRICE_HISTORY_IO.serializePriceHistory([{ asin, points }])
-        : JSON.stringify({ format: 'AmazonEnhanced price history', version: 1, exportedAt: Date.now(), entries: [{ asin, points }] }, null, 2);
+        ? PRICE_HISTORY_IO.serializePriceHistory([{ asin, points, domain: PAGE_MARKETPLACE }])
+        : JSON.stringify({ format: 'AmazonEnhanced price history', version: 1, exportedAt: Date.now(), entries: [{ asin, points, domain: PAGE_MARKETPLACE }] }, null, 2);
       const blob = new Blob([payload], { type: 'application/json' });
       downloadBlob(blob, `amazon-price-history-${asin}-${Date.now()}.json`);
       toast('Exported full JSON history for ' + asin);
@@ -3385,7 +3387,7 @@
     panel.style.gap = '8px';
     panel.style.flexWrap = 'wrap';
 
-    const label = createTextElement('span', '', 'Alert when under $');
+    const label = createTextElement('span', '', 'Alert when under ' + NETWORK_RULES.pricePrefix(PAGE_MARKETPLACE));
     label.style.fontSize = '12px';
 
     const input = document.createElement('input');
@@ -3419,7 +3421,7 @@
     status.style.fontSize = '11px';
     status.style.color = 'var(--amze-text-muted, #9399b2)';
     if (existingAlert && !existingAlert.notified) {
-      status.textContent = 'Alert active: $' + existingAlert.target.toFixed(2);
+      status.textContent = 'Alert active: ' + formatPrice(existingAlert.target);
     } else if (existingAlert && existingAlert.notified) {
       status.textContent = 'Alert triggered!';
     }
@@ -3429,10 +3431,10 @@
       if (!isFinite(target) || target <= 0) { toast('Enter a valid price'); return; }
       try {
         await sendMessageWithTimeout({ type: 'AMZE_SET_PRICE_ALERT', asin, target, title: productTitle });
-        status.textContent = 'Alert set: $' + target.toFixed(2);
+        status.textContent = 'Alert set: ' + formatPrice(target);
         setBtn.textContent = 'Update';
         clearBtn.style.display = '';
-        toast('Price alert set for $' + target.toFixed(2));
+        toast('Price alert set for ' + formatPrice(target));
       } catch (e) { toast('Could not set alert'); }
     });
 

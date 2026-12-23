@@ -86,23 +86,23 @@
       .slice(0, Math.max(1, Math.min(10, Number(max) || 5)));
   }
 
-  function displayValue(snapshot, field) {
+  function displayValue(snapshot, field, formatPrice) {
     const value = snapshot && snapshot[field];
     if (value === null || value === undefined || value === '') return 'Not recorded';
-    if (field === 'price' || field === 'unitPrice') return `$${Number(value).toFixed(2)}`;
+    if (field === 'price' || field === 'unitPrice') return formatPrice(Number(value));
     return String(value);
   }
 
-  function diffSnapshots(left, right) {
+  function diffSnapshots(left, right, formatPrice = value => `$${value.toFixed(2)}`) {
     const a = normalizeSnapshot(left);
     const b = normalizeSnapshot(right);
     if (!a || !b) return [];
     return FIELDS.map(([field, label]) => ({
       field,
       label,
-      left: displayValue(a, field),
-      right: displayValue(b, field),
-      changed: displayValue(a, field) !== displayValue(b, field)
+      left: displayValue(a, field, formatPrice),
+      right: displayValue(b, field, formatPrice),
+      changed: displayValue(a, field, formatPrice) !== displayValue(b, field, formatPrice)
     }));
   }
 

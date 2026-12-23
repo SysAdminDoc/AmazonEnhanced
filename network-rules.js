@@ -45,9 +45,23 @@
     '||unagi-fe.amazon.com/1/events/com.amazon.eel.SponsoredProductsEventTracking.prod'
   ]);
 
-  function isAmazonHost(hostname) {
+  function marketplaceDomain(hostname) {
     const host = String(hostname || '').toLowerCase().replace(/\.$/, '');
-    return AMAZON_DOMAINS.some(domain => host === domain || host.endsWith('.' + domain));
+    return AMAZON_DOMAINS.find(domain => host === domain || host.endsWith('.' + domain)) || '';
+  }
+
+  function isAmazonHost(hostname) {
+    return !!marketplaceDomain(hostname);
+  }
+
+  // Recorded prices are bare numbers. Only amazon.com, and records older than
+  // the stored marketplace, are known to be US dollars.
+  function pricePrefix(domain) {
+    return !domain || domain === 'amazon.com' ? '$' : '';
+  }
+
+  function formatRecordedPrice(value, domain) {
+    return pricePrefix(domain) + Number(value).toFixed(2);
   }
 
   function buildAffiliateRules(enabled) {
@@ -102,7 +116,10 @@
     AD_RULE_IDS,
     MANAGED_RULE_IDS,
     AD_FILTERS,
+    marketplaceDomain,
     isAmazonHost,
+    pricePrefix,
+    formatRecordedPrice,
     buildAffiliateRules,
     buildAdBlockRules,
     buildDynamicRules
