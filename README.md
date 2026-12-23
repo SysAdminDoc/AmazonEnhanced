@@ -42,7 +42,7 @@ The [guide](docs/guide.md) covers all ten settings sections, data exports and th
 3. Choose **Load unpacked**, then select the extracted folder containing `manifest.json`.
 4. Pin AmazonEnhanced from the browser's Extensions menu. Open its settings, then refresh any Amazon tabs that were already open.
 
-This is a manual installation, not a Chrome Web Store or Edge Add-ons listing. For updates, replace the contents of the same folder, click Reload on the extension card and refresh Amazon tabs. Export local history first if you want a backup. See [Chrome's unpacked-extension instructions](https://developer.chrome.com/docs/extensions/get-started/tutorial/hello-world#load-unpacked).
+AmazonEnhanced isn't listed in the Chrome Web Store or Edge Add-ons, so you install it by hand. For updates, replace the contents of the same folder, click Reload on the extension card and refresh Amazon tabs. Export local history first if you want a backup. See [Chrome's unpacked-extension instructions](https://developer.chrome.com/docs/extensions/get-started/tutorial/hello-world#load-unpacked).
 
 The signed CRX is a secondary download for compatible self-host or managed installation tools. It isn't the recommended drag-and-drop installation route. The Edge-specific ZIP is also available on the [release page](https://github.com/SysAdminDoc/AmazonEnhanced/releases/tag/v2.0.18).
 
@@ -67,9 +67,9 @@ Amazon changes its pages frequently. A setting can miss a placement or affect a 
 - An ingredient watchlist can miss information that isn't on the page. Check the actual product label; don't use it as an allergy safety check.
 - Ad decluttering doesn't promise uninterrupted Prime Video playback or complete ad removal. Exports cover loaded or visited records, not a complete account archive.
 
-The [verification notes](docs/release-notes.md) distinguish isolated fixture checks from live-site acceptance. Screenshots show the actual extension, not proposed interface designs.
+The [verification notes](docs/release-notes.md) list what was checked on test pages and what wasn't checked on the live site. Screenshots show the actual extension.
 
-## Your data stays under your control
+## Your data
 
 Settings and shopping observations are stored in your browser profile. There is no extension account or analytics service. Tools includes history import, diagnostic export and local-data controls. Exported orders, invoices and wishlists can contain personal information, so review files before sharing them.
 
@@ -77,7 +77,7 @@ Optional OpenCorporates lookup is off by default. Enabling it requests access an
 
 ## Build or contribute
 
-Readable JavaScript, CSS and HTML. No remote executable code or runtime package installation.
+The source is plain JavaScript, CSS and HTML you can read. It doesn't load remote code or install packages at runtime.
 
 ```sh
 npm ci

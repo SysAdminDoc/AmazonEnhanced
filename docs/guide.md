@@ -33,9 +33,9 @@ Midnight is the default. AMOLED uses a darker palette; light mode keeps the site
 
 ## Local prices, reviews and alerts
 
-Open product pages to build a history. This extension records observed prices by product ID in the current browser profile, not a continuously refreshed price feed. The price-history panel and product-page charts use that local data. Changing browser profiles starts a separate history unless you import an export.
+Open product pages to build a history. The extension records the prices you see, by product ID, in the current browser profile. It doesn't refresh them in the background. The price-history panel and product-page charts use that local data. Changing browser profiles starts a separate history unless you import an export.
 
-Price alerts compare targets with locally recorded prices. A closed or unvisited product isn't continuously polled for a fresh price. Imported data is still historical data, not a quote you can buy at.
+Price alerts compare targets with locally recorded prices. A product you haven't opened isn't checked for a new price. Imported prices are old observations, so check the listing before you buy.
 
 History records don't store currency. Use one marketplace for meaningful comparisons. The side panel shows raw recorded values, not converted US-dollar prices.
 
@@ -43,7 +43,7 @@ History records don't store currency. Use one marketplace for meaningful compari
 
 *Actual installed panel with invented price histories imported into a fresh profile. These aren't live products or quotes.*
 
-Review analysis uses visible ratings, review counts and the available sample. It can over- or under-estimate useful signals. A brand and seller name mismatch also has innocent explanations. These indicators are prompts to check a listing, not evidence of deception.
+Review analysis uses visible ratings, review counts and the available sample. It can over- or under-estimate useful signals. A brand and seller name mismatch also has innocent explanations. Use these indicators as a reason to look closer at a listing. They don't prove deception.
 
 ## Export or move your data
 
